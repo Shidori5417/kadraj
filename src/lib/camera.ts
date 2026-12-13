@@ -143,7 +143,7 @@ export function clampTrimRange(trim: TrimRange, videoDuration: number): TrimRang
   const rawEnd = Number.isFinite(trim.end) ? trim.end : safeDuration;
 
   let start = Math.min(Math.max(0, rawStart), Math.max(0, safeDuration - minGap));
-  let end = Math.min(safeDuration, Math.max(start + minGap, rawEnd));
+  const end = Math.min(safeDuration, Math.max(start + minGap, rawEnd));
 
   if (end - start < minGap) {
     start = Math.max(0, end - minGap);
