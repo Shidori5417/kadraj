@@ -25,6 +25,27 @@ export function isScreenRecordingSupported(): boolean {
   );
 }
 
+/**
+ * Detects whether a `getDisplayMedia` error represents user cancellation or permission denial
+ * across localized browsers (via standard `DOMException.name` as well as English messages).
+ */
+export function isRecordingCancelledError(err: unknown): boolean {
+  if (
+    typeof err === "object" &&
+    err !== null &&
+    "name" in err &&
+    ((err as { name?: unknown }).name === "NotAllowedError" ||
+      (err as { name?: unknown }).name === "AbortError")
+  ) {
+    return true;
+  }
+  if (err instanceof Error) {
+    const lower = err.message.toLowerCase();
+    return lower.includes("cancel") || lower.includes("denied");
+  }
+  return false;
+}
+
 export function pickSupportedRecorderMimeType(): string {
   if (typeof MediaRecorder === "undefined") return "";
   for (const mime of PREFERRED_MIME_TYPES) {
