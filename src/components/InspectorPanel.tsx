@@ -38,6 +38,7 @@ interface InspectorPanelProps {
   onChangeTab: (tab: InspectorTab) => void;
   scene: SceneSettings;
   onChangeScene: (next: SceneSettings) => void;
+  backgroundWarning?: string | null;
   keyframes: ZoomKeyframe[];
   selectedKeyframeId: string | null;
   duration: number;
@@ -112,6 +113,7 @@ export function InspectorPanel({
   onChangeTab,
   scene,
   onChangeScene,
+  backgroundWarning,
   keyframes,
   selectedKeyframeId,
   duration,
@@ -352,6 +354,15 @@ export function InspectorPanel({
                       <ImageIcon className="h-4 w-4 text-amber-400" />
                       <span>Arka plan görseli yükle (PNG / JPG / WebP)</span>
                     </button>
+                  )}
+                  {backgroundWarning && (
+                    <div
+                      role="alert"
+                      className="flex items-start gap-2 rounded-md border border-amber-500/35 bg-amber-950/30 p-2 text-[11px] leading-relaxed text-amber-200"
+                    >
+                      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+                      <span>{backgroundWarning}</span>
+                    </div>
                   )}
                 </div>
               )}

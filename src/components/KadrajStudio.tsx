@@ -27,12 +27,13 @@ import {
   type ExportVideoSource,
 } from "@/lib/exporter";
 import {
+  isRecordingCancelledError,
   isScreenRecordingSupported,
   startScreenRecording,
   type ActiveScreenRecorder,
   type RecordedClip,
 } from "@/lib/recorder";
-import { loadProjectFromStorage, saveProjectToStorage } from "@/lib/storage";
+import { loadProjectWithAssets, saveProjectWithAssets } from "@/lib/storage";
 import {
   createDefaultProjectState,
   DEMO_DURATION_SECONDS,
@@ -94,12 +95,14 @@ export function KadrajStudio() {
 
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [backgroundWarning, setBackgroundWarning] = useState<string | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const demoCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const bgImageRef = useRef<HTMLImageElement | null>(null);
   const lastLayoutRef = useRef<VideoLayout | null>(null);
+  const saveSeqRef = useRef(0);
 
   const recorderRef = useRef<ActiveScreenRecorder | null>(null);
   const exportAbortRef = useRef<AbortController | null>(null);
@@ -115,23 +118,44 @@ export function KadrajStudio() {
   sourceInfoRef.current = sourceInfo;
   selectedKeyframeIdRef.current = selectedKeyframeId;
 
-  // Hydrate persisted settings + browser capabilities once on client mount
+  // Hydrate persisted settings (including IndexedDB background image) + browser capabilities once on client mount
   useEffect(() => {
-    const saved = loadProjectFromStorage(DEMO_DURATION_SECONDS);
-    if (saved) {
-      setProject(saved);
-      setSelectedKeyframeId(saved.keyframes[0]?.id ?? null);
-    }
-    setHydrated(true);
+    let cancelled = false;
     setRecordingSupported(isScreenRecordingSupported());
-    void detectExportCapabilities().then(setCapabilities);
+    void detectExportCapabilities().then((caps) => {
+      if (!cancelled) setCapabilities(caps);
+    });
+
+    void loadProjectWithAssets(DEMO_DURATION_SECONDS).then((loaded) => {
+      if (cancelled) return;
+      if (loaded) {
+        setProject(loaded.state);
+        setSelectedKeyframeId(loaded.state.keyframes[0]?.id ?? null);
+        if (loaded.warning) {
+          setBackgroundWarning(loaded.warning);
+          setStatusMessage(loaded.warning);
+        }
+      }
+      setHydrated(true);
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  // Persist project state (excluding video blob) to localStorage
+  // Persist project state (localStorage + IndexedDB for large background images)
   useEffect(() => {
     if (!hydrated) return;
     const handle = window.setTimeout(() => {
-      saveProjectToStorage(project);
+      const seq = ++saveSeqRef.current;
+      void saveProjectWithAssets(project).then((result) => {
+        if (saveSeqRef.current !== seq) return;
+        setBackgroundWarning(result.warning);
+        if (result.warning) {
+          setStatusMessage(result.warning);
+        }
+      });
     }, 250);
     return () => window.clearTimeout(handle);
   }, [project, hydrated]);
@@ -288,12 +312,12 @@ export function KadrajStudio() {
       setRecordingSeconds(0);
       setIsPlaying(false);
     } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : "Ekran kaydı başlatılamadı.";
-      if (!msg.toLowerCase().includes("cancel") && !msg.toLowerCase().includes("denied")) {
-        setErrorMessage(msg);
-      } else {
+      if (isRecordingCancelledError(err)) {
         setStatusMessage("Ekran paylaşımı iptal edildi.");
+      } else {
+        const msg =
+          err instanceof Error ? err.message : "Ekran kaydı başlatılamadı.";
+        setErrorMessage(msg);
       }
     }
   }, [handleRecordingCompleted]);
@@ -756,7 +780,13 @@ export function KadrajStudio() {
           activeTab={inspectorTab}
           onChangeTab={setInspectorTab}
           scene={project.scene}
-          onChangeScene={(scene) => setProject((prev) => ({ ...prev, scene }))}
+          onChangeScene={(scene) => {
+            if (scene.background.kind !== "image" || scene.background.imageDataUrl) {
+              setBackgroundWarning(null);
+            }
+            setProject((prev) => ({ ...prev, scene }));
+          }}
+          backgroundWarning={backgroundWarning}
           keyframes={project.keyframes}
           selectedKeyframeId={selectedKeyframeId}
           duration={sourceInfo.duration}

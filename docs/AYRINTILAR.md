@@ -30,7 +30,7 @@ Ana sayfayı açtığınızda pazarlama sayfası yerine doğrudan stüdyo açıl
   - `16:9`, `1:1`, `9:16` ve `4:3` en-boy oranları; `720p` ve `1080p` çözünürlük; `30` ve `60` fps.
   - İlerleme çubuğu ve iptal desteğiyle **MP4 (H.264)**, **WebM** ve **GIF (15 fps)** dışa aktarma.
 - **Yerel Kalıcılık ve Kısayollar**
-  - Sahne, çıkış, kırpma ve zoom ayarları otomatik olarak `localStorage` içine kaydedilir (video dosyası kaydedilmez).
+  - Sahne, çıkış, kırpma ve zoom ayarları otomatik olarak `localStorage` içine, büyük arka plan görselleri ise `IndexedDB` içine kaydedilir (video dosyası kaydedilmez).
   - Klavye kısayolları: `Space` (oynat/duraklat), `Z` (zoom ekle), `Delete` (seçili zoom'u sil), `←` / `→` (0.1 sn / `Shift` ile 1 sn adım).
 
 ## Durum ve Tarayıcı Desteği
@@ -92,7 +92,7 @@ src/
     ├── types.ts             # Proje durumu, sahne/çıkış tipleri ve renk paletleri
     ├── aspect.ts            # En-boy oranı boyutları, yerleşim ve koordinat dönüşümü
     ├── camera.ts            # Analitik critically-damped spring ve keyframe motoru
-    ├── storage.ts           # localStorage serileştirme ve doğrulama
+    ├── storage.ts           # localStorage + IndexedDB kalıcılık ve doğrulama
     ├── compositor.ts        # Canvas 2D sahne/çerçeve/gölge/kamera kompozitörü
     ├── demo-video.ts        # Deterministik sentetik terminal demo üreteci
     ├── recorder.ts          # getDisplayMedia + MediaRecorder ekran kaydı
