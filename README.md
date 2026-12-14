@@ -11,7 +11,7 @@
 - Ekranını ya da bir sekmeyi tarayıcıdan kaydeder, veya mevcut bir MP4/WebM videoyu içe aktarır.
 - Videoyu arka plan, pencere çerçevesi, kenar boşluğu, köşe yuvarlatma ve gölgeyle sarar.
 - Zaman çizelgesine zoom ekleyip odak noktasını videoya tıklayarak seçersin; kamera yumuşak bir yay animasyonuyla geçiş yapar.
-- MP4 (H.264), WebM veya GIF olarak dışa aktarır: 16:9, 1:1, 9:16, 4:3; 720p veya 1080p; 30 veya 60 fps.
+- MP4 (H.264), WebM veya GIF (15 fps) olarak dışa aktarır: 16:9, 1:1, 9:16, 4:3; 720p veya 1080p; 30 veya 60 fps.
 - Açılışta hazır bir terminal demosu yüklenir, yani hemen deneyebilirsin.
 
 ## Kullanım
